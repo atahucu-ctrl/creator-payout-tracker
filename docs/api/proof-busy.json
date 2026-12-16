@@ -1,0 +1,42 @@
+{
+  "kind": "vinonimous-payout-proof",
+  "version": 2.1,
+  "network": "solana-mainnet",
+  "creator": "6DeXr1bokcpHTrSifxutGfTAPfRzn4T2uLwtXiruJduh",
+  "issuedAt": "2026-12-16T12:15:00.000Z",
+  "score": 93,
+  "verdict": "Strong payout proof",
+  "payoutCount": 9,
+  "uniquePayers": 6,
+  "receivedSol": 0.400727,
+  "receivedStable": 0,
+  "topPayer": {
+    "address": "EdD8EvhPn1FfbsGGvNxaepK47oYQnrzKWQUzrfF4Y8UF",
+    "payouts": 3
+  },
+  "monthly": [
+    {
+      "month": "2026-12",
+      "sol": 0.400727,
+      "stable": 0,
+      "count": 9
+    }
+  ],
+  "window": {
+    "txCount": 15,
+    "note": "recent-window proof; older history beyond the window is not claimed"
+  },
+  "payoutSignatures": [
+    "37nYsGNtdr3tLjBeEVtqXFT6DC2JktksjAX3xrfJxRiKaELhVkijZJpngpHLiqy5q7yX6NXqjbpRoQRVXv2rswje",
+    "45EMsy13xEvWHbWo83QSrtRgWRCCHTN5Pjs9XR8e9hQhXVkyKbdt1XRkNmugyDaSQSvcTvZug6bXtYLcGgghhBhr",
+    "4m2EnfbqbXGurbtNPpNuA1iu5piTQ3b1Wsy2HfP9s6bgYitQeCtefMrYF3L4D9QFN4isHMGjAsNbLSC5LqNb7YJc",
+    "2WLYmEKJ9Ko2SxMD8cY3b7czHQMqBHhdk4QUMXKXCwdKxW8RdKi1nCBesZGR9t1zbiFoSRPnJzk1xt4tyYuWXzUj",
+    "47xQAdLFMuuiYfqSFSRVqqt9n3qie81qkdAqPjgARM4TxxMgzBaTHshukRK9ak4w5JLRdcqVC73nHeMij2ZQhXkg",
+    "2ZX5AxazW3DLe3YmbqQuW6yLg4pE6YN31puyVReNkbLYyTv4pLVzVcM81mhvvCTgVCrLLTDVFVmBH7hhkutxbxKJ",
+    "BHFHXnFhb1PZ43vogW48jFLc35F4sdYvXbAdnQFu52TL8FQSeYWF5DH7BYm54SjVLmpQUknkBeh7RiXLt5aRBY8",
+    "5GjVGtDF8mw5fj56e12pHjYjP5ALne5JTV7H13AAneStk14555MNcwPv98ZZuer9zfMexXJ9tMk7uZVHvppd55JV",
+    "3sgyjvSapgpmsNzdMdNNaD8BrQN9fTb7th2iurj6Y4c3kFs6iRKfTdJrKZdPKMaZ4NqP5mk7etntUUzNq8yx2Cd4"
+  ],
+  "digest": "2cc4aabe4ee25371f59e96b7651ce45fc90a94fce94cba70afb5eceab09fafb9",
+  "verify": "Recompute sha256(JSON without digest/verify); check each signature on Solscan."
+}
