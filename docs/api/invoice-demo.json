@@ -1,0 +1,10 @@
+{
+  "uri": "solana:GRHfmht4ieMfZhNkcss4V3AChEqW6jKPFvPCNnwZCviz?label=Vinonimous+%C2%B7+winter-challenge&message=Campaign+payout%3A+winter-challenge&reference=5K8xtbzCw3oRg5oCozmNnDn6iBwkhM78jQ1nXRBwowys&spl-token=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+  "reference": "5K8xtbzCw3oRg5oCozmNnDn6iBwkhM78jQ1nXRBwowys",
+  "campaign": "winter-challenge",
+  "asset": "USDC",
+  "amount": null,
+  "verifyHow": "After payment, query getSignaturesForAddress(reference) — the payout tx carries this reference key.",
+  "address": "GRHfmht4ieMfZhNkcss4V3AChEqW6jKPFvPCNnwZCviz",
+  "snapshotNote": "Campaign invoice for our own (still empty) creator wallet; no payout received yet."
+}
