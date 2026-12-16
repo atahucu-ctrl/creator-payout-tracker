@@ -1,0 +1,22 @@
+{
+  "kind": "vinonimous-payout-proof",
+  "version": 2.1,
+  "network": "solana-mainnet",
+  "creator": "GRHfmht4ieMfZhNkcss4V3AChEqW6jKPFvPCNnwZCviz",
+  "issuedAt": "2026-12-16T12:15:00.000Z",
+  "score": 0,
+  "verdict": "No payouts yet",
+  "payoutCount": 0,
+  "uniquePayers": 0,
+  "receivedSol": 0,
+  "receivedStable": 0,
+  "topPayer": null,
+  "monthly": [],
+  "window": {
+    "txCount": 0,
+    "note": "recent-window proof; older history beyond the window is not claimed"
+  },
+  "payoutSignatures": [],
+  "digest": "5ff36b1c719d6368e770fbbc8e0ae6fc1e33bd53513920854d6569fba7776f89",
+  "verify": "Recompute sha256(JSON without digest/verify); check each signature on Solscan."
+}
