@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vinonimous — Creator Payout Tracker</title>
+<meta name="description" content="Read-only Solana payout proof for creators: plain-English payout history, proof score, SOL + USDC/USDT, tx verifier, CSV export, Solana Pay tip link. No keys, no signing, no custody.">
+<style>
+:root{--bg:#0b0b12;--card:#151522;--line:#26263a;--mut:#9a9ab0;--cyan:#22d3ee;--vio:#8b5cf6;--grn:#34d399;--red:#f87171;--amb:#fbbf24}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;background:radial-gradient(900px 500px at 80% -10%,#2a1b4d 0,var(--bg) 55%);color:#f4f4f8;min-height:100vh}
+main{max-width:880px;margin:auto;padding:44px 20px 64px}
+.logo{width:56px;height:56px;border-radius:16px;background:linear-gradient(135deg,var(--cyan),var(--vio));display:grid;place-items:center;font-size:32px;font-weight:900;color:#0b0b12}
+h1{font-size:clamp(30px,6vw,46px);line-height:1.05;margin:18px 0 10px}h1 .grad{background:linear-gradient(90deg,var(--cyan),var(--vio));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:#b8b8c7;line-height:1.65;max-width:680px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;margin-top:22px}
+label{font-size:13px;color:var(--mut)}.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+input,select{flex:1;min-width:200px;padding:13px;border-radius:12px;border:1px solid #33334d;background:#0e0e18;color:#fff;font-family:ui-monospace,monospace;font-size:14px}
+input:focus{outline:2px solid var(--vio);border-color:transparent}
+button{background:linear-gradient(90deg,var(--cyan),var(--vio));border:0;padding:12px 20px;border-radius:12px;font-weight:800;cursor:pointer;color:#0b0b12}
+button:disabled{opacity:.55;cursor:wait}button.ghost{background:#0e0e18;color:#d6d6e4;border:1px solid #33334d}
+.verdict{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.ring{width:104px;height:104px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--cyan) calc(var(--p)*1%),#23233a 0);flex:none}
+.ring i{width:82px;height:82px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-style:normal;font-size:28px;font-weight:900}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-top:16px}
+.stat{background:#0e0e18;border-radius:14px;padding:15px}.stat b{font-size:21px;display:block;word-break:break-all}.stat span{color:var(--mut);font-size:12.5px}
+.bars{display:flex;gap:6px;align-items:flex-end;height:74px;margin-top:14px}.bar{flex:1;background:linear-gradient(180deg,var(--cyan),var(--vio));border-radius:6px 6px 2px 2px;min-height:4px}
+ul{list-style:none;padding:0;margin:14px 0 0}li{padding:13px 0;border-top:1px solid var(--line);font-size:14.5px;line-height:1.55}
+li a{color:#67e8f9;font-family:ui-monospace,monospace;text-decoration:none}li a:hover{text-decoration:underline}
+.pill{font-size:11.5px;padding:2px 9px;border-radius:99px;border:1px solid var(--line);color:var(--mut);white-space:nowrap}
+.ok{color:var(--grn)}.bad{color:var(--red)}.pos{color:var(--grn);font-weight:700}.neg{color:var(--red);font-weight:700}
+.note{color:#8b8ba0;font-size:13px;line-height:1.65}.err{color:var(--red)}footer{margin-top:28px;color:#6d6d82;font-size:13px;line-height:1.7}
+.badge{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:800;background:#123524;color:var(--grn);border:1px solid #1d5c3d}
+.badge.warn{background:#3a2c07;color:var(--amb);border-color:#6b520f}
+</style><script>
+/* Static GitHub Pages demo (VPS suspended 16 Dec 2026): API responses are
+   labeled snapshots captured from the real server; run the repo locally
+   for live data. Wallet snapshots captured 16 Dec 2026. */
+(function(){const M={"wallet": {"GRHfmht4ieMfZhNkcss4V3AChEqW6jKPFvPCNnwZCviz": "api/wallet-demo.json", "6DeXr1bokcpHTrSifxutGfTAPfRzn4T2uLwtXiruJduh": "api/wallet-busy.json"}, "health": "api/health.json"};const of=window.fetch.bind(window);
+window.fetch=function(u,o){try{const url=new URL(u,location.href);
+if(url.pathname.includes('/api/')){const key=url.pathname.split('/api/')[1];
+let f=M[key]; if(f&&typeof f==='object'){f=f[url.searchParams.get('address')]||f['*'];}
+if(f)return of(f,o);
+return Promise.resolve(new Response(JSON.stringify({error:'Static demo snapshot: this query needs the live server — clone the repo and run it locally (see README). Demo buttons work with captured data.'}),{status:503,headers:{'content-type':'application/json'}}));}
+}catch(e){} return of(u,o);};})();
+</script></head><body><main>
+<div class="logo">V</div>
+<h1>Creator <span class="grad">Payout Tracker</span> v2</h1>
+<p class="sub">Sponsors pay creators in DMs and screenshots. This turns any Solana wallet into <b>plain-English payout proof</b>: who paid, how much, when — plus a tip link fans can actually pay. Read-only: no keys, no signing, no custody.</p>
+
+<div class="card">
+<label for="addr">Solana wallet address</label>
+<div class="row"><input id="addr" placeholder="Paste a Solana address…" autocomplete="off" spellcheck="false">
+<button id="go">Check wallet</button><button id="demo" class="ghost">Our demo wallet</button><button id="busy" class="ghost">Busy wallet example</button></div>
+<div id="result" hidden>
+  <div class="verdict" style="margin-top:20px"><div class="ring" id="ring"><i id="score">–</i></div>
+  <div><div style="font-size:24px;font-weight:900" id="verdict">—</div><p class="note" id="verdictNote" style="margin:6px 0 0;max-width:520px"></p></div></div>
+  <div class="stats">
+    <div class="stat"><b id="sol">—</b><span>SOL balance (live)</span></div>
+    <div class="stat"><b id="usdc">—</b><span>USDC + USDT balance</span></div>
+    <div class="stat"><b id="recv">—</b><span>Received (recent txs)</span></div>
+    <div class="stat"><b id="payers">—</b><span>Payouts · unique payers</span></div>
+    <div class="stat"><b id="last">—</b><span>Last payout</span></div>
+    <div class="stat"><b id="slot">—</b><span>Solana slot</span></div>
+  </div>
+  <div id="chartWrap"><p class="note" style="margin:16px 0 0">Payouts received per day (recent window)</p><div class="bars" id="bars"></div></div>
+  <ul id="txs"></ul>
+</div>
+<p class="note" id="msg">Built in public for Superteam Vietnam's Build Station Winter Challenge. v2 lesson: explain numbers like a human, and never trust one RPC.</p>
+<div class="row"><button id="share" class="ghost" hidden>Copy share link</button>
+<button id="csv" class="ghost" hidden>Download CSV</button><button id="bundle" class="ghost" hidden>Proof bundle (JSON)</button><button id="card" class="ghost" hidden>Copy embed card</button><a id="tip" hidden><button class="ghost">Tip this creator (Solana Pay)</button></a></div>
+</div>
+
+<div class="card"><h2 style="margin:0 0 6px">Verify a payout transaction</h2>
+<p class="note" style="margin:0">A sponsor sent a signature? Check it really paid this wallet.</p>
+<div class="row"><input id="sig" placeholder="Transaction signature…" spellcheck="false"><button id="verify">Verify</button></div>
+<p id="vout" class="note"></p></div>
+
+<footer>Data: Solana mainnet JSON-RPC, fetched server-side with provider fallback. Proof score = strength of payout evidence (count, payer diversity, recency, stablecoin share, success rate) — not a safety rating. Recent window: latest 15 transactions (limit param up to 50). v2.1: hashable proof bundle, monthly totals, campaign invoice with reference key, embed card.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const DEMO='GRHfmht4ieMfZhNkcss4V3AChEqW6jKPFvPCNnwZCviz';
+const BUSY='6DeXr1bokcpHTrSifxutGfTAPfRzn4T2uLwtXiruJduh';
+const fmt=(n,d=4)=>Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+let current=null;
+async function check(address){
+  const msg=$('msg');msg.className='note';
+  if(!address){msg.textContent='Paste a wallet address first.';return}
+  $('go').disabled=true;msg.textContent='Reading Solana mainnet…';
+  try{
+    const r=await fetch('/api/wallet?address='+encodeURIComponent(address));
+    const j=await r.json();if(!r.ok)throw new Error(j.error||('HTTP '+r.status));
+    current=address;$('result').hidden=false;
+    $('ring').style.setProperty('--p',j.score);$('score').textContent=j.score;
+    $('verdict').textContent=j.verdict;
+    $('verdictNote').textContent=j.payoutCount?`${j.payoutCount} payout(s) from ${j.uniquePayers} payer(s) in the last ${j.txCount} transactions${j.topPayer?` · top payer ${j.topPayer.address.slice(0,4)}…${j.topPayer.address.slice(-4)} (${j.topPayer.payouts}×)`:''}. Score breaks down in the API response — evidence, not hype.`:'No incoming payouts in the recent window yet. Share the tip link below and this page becomes the proof.';
+    $('sol').textContent=fmt(j.sol)+' SOL';
+    $('usdc').textContent=fmt(j.usdc+j.usdt,2)+' $';
+    $('recv').textContent='+'+fmt(j.receivedSol)+' SOL · +'+fmt(j.receivedStable,2)+' $';
+    $('payers').textContent=j.payoutCount+' · '+j.uniquePayers;
+    $('last').textContent=j.lastPayoutAt?new Date(j.lastPayoutAt*1000).toLocaleDateString():'—';
+    $('slot').textContent=j.slot.toLocaleString('en-US');
+    const max=Math.max(...j.dailyReceived.map(d=>d.amount),0.0001);
+    $('chartWrap').style.display=j.dailyReceived.length?'':'none';
+    $('bars').innerHTML=j.dailyReceived.map(d=>`<div class="bar" title="${d.date}: ${d.amount}" style="height:${Math.max(6,100*d.amount/max)}%"></div>`).join('');
+    $('txs').innerHTML=j.txs.map(t=>`<li>${t.sentence}<br><a target="_blank" rel="noopener" href="${t.solscan}">${t.signature.slice(0,18)}…</a>
+      <span class="pill ${t.status==='confirmed'?'ok':'bad'}">${t.kind}</span>
+      <span class="note">${t.blockTime?new Date(t.blockTime*1000).toLocaleString():''}${t.programs.length?' · '+t.programs.join(' + '):''}</span></li>`).join('')||'<li>No recent transactions.</li>';
+    msg.innerHTML=`Live at ${new Date(j.fetchedAt).toLocaleTimeString()} · <a target="_blank" rel="noopener" href="${j.explorer}" style="color:#67e8f9">view on Solscan</a> · read-only.`;
+    $('share').hidden=$('csv').hidden=$('bundle').hidden=$('card').hidden=false;$('tip').hidden=false;$('tip').href=j.tipLinkUsdc;
+    history.replaceState(null,'','?wallet='+encodeURIComponent(address));
+  }catch(e){msg.className='note err';msg.textContent='Could not load that address: '+e.message}
+  $('go').disabled=false;
+}
+$('go').onclick=()=>check($('addr').value.trim());
+$('addr').addEventListener('keydown',e=>{if(e.key==='Enter')check($('addr').value.trim())});
+$('demo').onclick=()=>{$('addr').value=DEMO;check(DEMO)};
+$('busy').onclick=()=>{$('addr').value=BUSY;check(BUSY)};
+$('share').onclick=async()=>{await navigator.clipboard.writeText(location.href);$('share').textContent='Link copied ✓';setTimeout(()=>$('share').textContent='Copy share link',1800)};
+$('bundle').onclick=()=>{if(current)location.href='/api/proof?address='+encodeURIComponent(current)};
+$('card').onclick=async()=>{if(!current)return;await navigator.clipboard.writeText('<a href="'+location.origin+'/?wallet='+current+'"><img src="'+location.origin+'/card.svg?address='+current+'" alt="Verified Solana payouts" width="480"></a>')};
+$('csv').onclick=()=>{if(current)location.href='/api/export.csv?address='+encodeURIComponent(current)};
+$('verify').onclick=async()=>{
+  const out=$('vout');
+  if(!current){out.textContent='Check a wallet first, then verify a signature against it.';return}
+  out.textContent='Verifying on mainnet…';
+  try{
+    const r=await fetch('/api/verify?address='+encodeURIComponent(current)+'&signature='+encodeURIComponent($('sig').value.trim()));
+    const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);
+    out.innerHTML=`<span class="badge ${j.verdict==='PROVEN_PAYOUT'?'':'warn'}">${j.verdict}</span> ${j.sentence} <a target="_blank" rel="noopener" href="${j.solscan}" style="color:#67e8f9">Solscan ↗</a>`;
+  }catch(e){out.innerHTML='<span class="err">'+e.message+'</span>'}
+};
+const q=new URLSearchParams(location.search).get('wallet');
+if(q){$('addr').value=q;check(q)}
+</script></body></html>
