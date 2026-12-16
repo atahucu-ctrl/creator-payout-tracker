@@ -32,7 +32,7 @@ li a{color:#67e8f9;font-family:ui-monospace,monospace;text-decoration:none}li a:
 /* Static GitHub Pages demo (VPS suspended 16 Dec 2026): API responses are
    labeled snapshots captured from the real server; run the repo locally
    for live data. Wallet snapshots captured 16 Dec 2026. */
-(function(){const M={"wallet": {"GRHfmht4ieMfZhNkcss4V3AChEqW6jKPFvPCNnwZCviz": "api/wallet-demo.json", "6DeXr1bokcpHTrSifxutGfTAPfRzn4T2uLwtXiruJduh": "api/wallet-busy.json"}, "health": "api/health.json"};const of=window.fetch.bind(window);
+(function(){const M={"wallet": {"GRHfmht4ieMfZhNkcss4V3AChEqW6jKPFvPCNnwZCviz": "api/wallet-demo.json", "6DeXr1bokcpHTrSifxutGfTAPfRzn4T2uLwtXiruJduh": "api/wallet-busy.json"}, "health": "api/health.json", "proof": {"GRHfmht4ieMfZhNkcss4V3AChEqW6jKPFvPCNnwZCviz": "api/proof-demo.json", "6DeXr1bokcpHTrSifxutGfTAPfRzn4T2uLwtXiruJduh": "api/proof-busy.json"}, "invoice": "api/invoice-demo.json"};const of=window.fetch.bind(window);
 window.fetch=function(u,o){try{const url=new URL(u,location.href);
 if(url.pathname.includes('/api/')){const key=url.pathname.split('/api/')[1];
 let f=M[key]; if(f&&typeof f==='object'){f=f[url.searchParams.get('address')]||f['*'];}
@@ -41,7 +41,7 @@ return Promise.resolve(new Response(JSON.stringify({error:'Static demo snapshot:
 }catch(e){} return of(u,o);};})();
 </script></head><body><main>
 <div class="logo">V</div>
-<h1>Creator <span class="grad">Payout Tracker</span> v2</h1>
+<h1>Creator <span class="grad">Payout Tracker</span> v2.1</h1>
 <p class="sub">Sponsors pay creators in DMs and screenshots. This turns any Solana wallet into <b>plain-English payout proof</b>: who paid, how much, when — plus a tip link fans can actually pay. Read-only: no keys, no signing, no custody.</p>
 
 <div class="card">
@@ -60,11 +60,11 @@ return Promise.resolve(new Response(JSON.stringify({error:'Static demo snapshot:
     <div class="stat"><b id="slot">—</b><span>Solana slot</span></div>
   </div>
   <div id="chartWrap"><p class="note" style="margin:16px 0 0">Payouts received per day (recent window)</p><div class="bars" id="bars"></div></div>
-  <ul id="txs"></ul>
+  <p class="note" id="monthly"></p><ul id="txs"></ul>
 </div>
-<p class="note" id="msg">Built in public for Superteam Vietnam's Build Station Winter Challenge. v2 lesson: explain numbers like a human, and never trust one RPC.</p>
+<p class="note" id="msg">Built in public for Superteam Vietnam's Build Station Winter Challenge. v2.1: hashable proof bundle + campaign invoice. Lesson: explain numbers like a human, and never trust one RPC.</p>
 <div class="row"><button id="share" class="ghost" hidden>Copy share link</button>
-<button id="csv" class="ghost" hidden>Download CSV</button><button id="bundle" class="ghost" hidden>Proof bundle (JSON)</button><button id="card" class="ghost" hidden>Copy embed card</button><a id="tip" hidden><button class="ghost">Tip this creator (Solana Pay)</button></a></div>
+<button id="csv" class="ghost" hidden>Download CSV</button><button id="bundle" class="ghost" hidden>Proof bundle (JSON)</button><button id="card" class="ghost" hidden>Copy embed card</button><button id="invoice" class="ghost" hidden>Campaign invoice</button><a id="tip" hidden><button class="ghost">Tip this creator (Solana Pay)</button></a></div>
 </div>
 
 <div class="card"><h2 style="margin:0 0 6px">Verify a payout transaction</h2>
@@ -104,7 +104,7 @@ async function check(address){
       <span class="pill ${t.status==='confirmed'?'ok':'bad'}">${t.kind}</span>
       <span class="note">${t.blockTime?new Date(t.blockTime*1000).toLocaleString():''}${t.programs.length?' · '+t.programs.join(' + '):''}</span></li>`).join('')||'<li>No recent transactions.</li>';
     msg.innerHTML=`Live at ${new Date(j.fetchedAt).toLocaleTimeString()} · <a target="_blank" rel="noopener" href="${j.explorer}" style="color:#67e8f9">view on Solscan</a> · read-only.`;
-    $('share').hidden=$('csv').hidden=$('bundle').hidden=$('card').hidden=false;$('tip').hidden=false;$('tip').href=j.tipLinkUsdc;
+    $('share').hidden=$('csv').hidden=$('bundle').hidden=$('card').hidden=$('invoice').hidden=false; $('monthly').textContent=(j.monthly&&j.monthly.length)?'Monthly: '+j.monthly.map(m=>m.month+' +'+m.sol+' SOL / +'+m.stable+' $ ('+m.count+' payouts)').join(' · '):'Monthly: no payouts yet — honest zero.';$('tip').hidden=false;$('tip').href=j.tipLinkUsdc;
     history.replaceState(null,'','?wallet='+encodeURIComponent(address));
   }catch(e){msg.className='note err';msg.textContent='Could not load that address: '+e.message}
   $('go').disabled=false;
@@ -114,9 +114,9 @@ $('addr').addEventListener('keydown',e=>{if(e.key==='Enter')check($('addr').valu
 $('demo').onclick=()=>{$('addr').value=DEMO;check(DEMO)};
 $('busy').onclick=()=>{$('addr').value=BUSY;check(BUSY)};
 $('share').onclick=async()=>{await navigator.clipboard.writeText(location.href);$('share').textContent='Link copied ✓';setTimeout(()=>$('share').textContent='Copy share link',1800)};
-$('bundle').onclick=()=>{if(current)location.href='/api/proof?address='+encodeURIComponent(current)};
-$('card').onclick=async()=>{if(!current)return;await navigator.clipboard.writeText('<a href="'+location.origin+'/?wallet='+current+'"><img src="'+location.origin+'/card.svg?address='+current+'" alt="Verified Solana payouts" width="480"></a>')};
-$('csv').onclick=()=>{if(current)location.href='/api/export.csv?address='+encodeURIComponent(current)};
+$('bundle').onclick=async()=>{if(!current)return;const r=await fetch('api/proof?address='+encodeURIComponent(current));const t=await r.text();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'application/json'}));a.download='proof-bundle.json';a.click()};
+$('card').onclick=async()=>{if(!current)return;await navigator.clipboard.writeText('<a href="'+location.origin+'/?wallet='+current+'"><img src="'+location.origin+location.pathname.replace(/[^/]*$/,'')+'card.svg?address='+current+'" alt="Verified Solana payouts" width="480"></a>')};
+$('csv').onclick=async()=>{if(!current)return;const r=await fetch('api/export.csv?address='+encodeURIComponent(current));if(!r.ok){$('msg').textContent='CSV needs the live server — clone the repo and run node server.js.';return}const t=await r.text();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='payouts.csv';a.click()};
 $('verify').onclick=async()=>{
   const out=$('vout');
   if(!current){out.textContent='Check a wallet first, then verify a signature against it.';return}
@@ -127,6 +127,7 @@ $('verify').onclick=async()=>{
     out.innerHTML=`<span class="badge ${j.verdict==='PROVEN_PAYOUT'?'':'warn'}">${j.verdict}</span> ${j.sentence} <a target="_blank" rel="noopener" href="${j.solscan}" style="color:#67e8f9">Solscan ↗</a>`;
   }catch(e){out.innerHTML='<span class="err">'+e.message+'</span>'}
 };
+$('invoice').onclick=async()=>{const r=await fetch('api/invoice?address='+encodeURIComponent(current||DEMO)+'&asset=USDC&campaign=winter-challenge');const j=await r.json();$('msg').innerHTML=r.ok?('Campaign invoice reference <b>'+j.reference+'</b> — pay via Solana Pay URI, then find the tx by this reference. URI: <span style="word-break:break-all">'+j.uri+'</span>'):('Invoice: '+(j.error||r.status))};
 const q=new URLSearchParams(location.search).get('wallet');
 if(q){$('addr').value=q;check(q)}
 </script></body></html>
